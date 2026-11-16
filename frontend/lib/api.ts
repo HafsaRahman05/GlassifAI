@@ -35,7 +35,10 @@ export async function apiRequest<T>(
   const { method = "GET", body, token, params } = options;
 
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   let response: Response;
@@ -43,7 +46,12 @@ export async function apiRequest<T>(
     response = await fetch(`${API_BASE_URL}${path}${buildQuery(params)}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+            ? body
+            : JSON.stringify(body),
       cache: "no-store",
     });
   } catch {
