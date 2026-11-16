@@ -1,19 +1,28 @@
 from datetime import datetime, timedelta, timezone
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import get_current_admin
 from app.db.mongodb import get_db
 from app.models.order import OrderInDB
 from app.models.user import UserInDB
+from app.services.cloudinary_storage import (
+    CloudinaryNotConfiguredError,
+    CloudinaryUploadError,
+    upload_image,
+)
 
 router = APIRouter(
     prefix="/admin", tags=["admin"], dependencies=[Depends(get_current_admin)]
 )
 
 LOW_STOCK_THRESHOLD = 5
+MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
 class DayPoint(BaseModel):
@@ -28,6 +37,87 @@ class AnalyticsSummary(BaseModel):
     total_customers: int
     low_stock_count: int
     revenue_last_7_days: list[DayPoint]
+
+
+class ImageUploadResponse(BaseModel):
+    secure_url: str
+
+
+@router.post("/images", response_model=ImageUploadResponse)
+async def upload_product_image(
+    file: UploadFile = File(...),
+    image_type: Literal["product_image", "tryon_image"] = Form(...),
+):
+    secure_url = await store_uploaded_image(file, image_type)
+    return ImageUploadResponse(secure_url=secure_url)
+
+
+async def store_uploaded_image(file: UploadFile, subfolder: str) -> str:
+    if file.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Upload a JPEG, PNG, or WebP image.",
+        )
+
+    image_bytes = await file.read(MAX_IMAGE_SIZE_BYTES + 1)
+    if not image_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="The image is empty."
+        )
+    if len(image_bytes) > MAX_IMAGE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Image size must be 10 MB or less.",
+        )
+
+    try:
+        return await run_in_threadpool(upload_image, image_bytes, subfolder)
+    except CloudinaryNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Cloudinary is not configured. Set its credentials in backend/.env.",
+        ) from exc
+    except CloudinaryUploadError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Cloudinary could not store the image. Please try again.",
+        ) from exc
+
+
+@router.post("/site-assets/homepage-hero", response_model=ImageUploadResponse)
+async def update_homepage_hero(
+    file: UploadFile = File(...), db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    secure_url = await store_uploaded_image(file, "extra_images")
+    await db.site_assets.update_one(
+        {"_id": "homepage_hero"},
+        {
+            "$set": {
+                "url": secure_url,
+                "updated_at": datetime.now(timezone.utc),
+            }
+        },
+        upsert=True,
+    )
+    return ImageUploadResponse(secure_url=secure_url)
+
+
+@router.post("/site-assets/logo", response_model=ImageUploadResponse)
+async def update_logo_image(
+    file: UploadFile = File(...), db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    secure_url = await store_uploaded_image(file, "logo_image")
+    await db.site_assets.update_one(
+        {"_id": "logo"},
+        {
+            "$set": {
+                "url": secure_url,
+                "updated_at": datetime.now(timezone.utc),
+            }
+        },
+        upsert=True,
+    )
+    return ImageUploadResponse(secure_url=secure_url)
 
 
 @router.get("/analytics/summary", response_model=AnalyticsSummary)
