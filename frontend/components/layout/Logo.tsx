@@ -1,4 +1,10 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { apiRequest } from "@/lib/api";
 
 /**
  * Recreates the original design's icon: two round lenses joined by a
@@ -6,25 +12,48 @@ import Link from "next/link";
  * exactly as it appeared in the source design ("eynak onliine").
  */
 export function Logo({ className = "" }: { className?: string }) {
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiRequest<{ url: string | null }>("/site-assets/logo")
+      .then((asset) => setLogoUrl(asset.url))
+      .catch(() => setLogoUrl(null));
+  }, []);
+
   return (
     <Link
       href="/"
       className={`flex flex-col items-center gap-1 ${className}`}
       aria-label="Eynak Onliine — home"
     >
-      <svg
-        width="40"
-        height="20"
-        viewBox="0 0 60 30"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <circle cx="16" cy="15" r="13" stroke="#221C15" strokeWidth="2.2" />
-        <circle cx="44" cy="15" r="13" stroke="#221C15" strokeWidth="2.2" />
-        <line x1="29" y1="15" x2="31" y2="15" stroke="#221C15" strokeWidth="2.2" />
-        <line x1="1" y1="12" x2="0" y2="10" stroke="#221C15" strokeWidth="2.2" strokeLinecap="round" />
-        <line x1="59" y1="12" x2="60" y2="10" stroke="#221C15" strokeWidth="2.2" strokeLinecap="round" />
-      </svg>
+      {logoUrl ? (
+        <Image
+          src={logoUrl}
+          alt=""
+          width={40}
+          height={20}
+          unoptimized
+          className="h-5 w-10 object-contain"
+        />
+      ) : (
+        <svg
+          width="40"
+          height="20"
+          viewBox="0 0 60 30"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden
+        >
+          <circle cx="16" cy="15" r="13" stroke="#221C15" strokeWidth="2.2" />
+          <circle cx="44" cy="15" r="13" stroke="#221C15" strokeWidth="2.2" />
+          <path
+            d="M29 15h2M1 12l-1-2m59 2 1-2"
+            stroke="#221C15"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
       <span className="font-display text-lg leading-none tracking-tight text-ink">
         eynak online
       </span>
