@@ -53,14 +53,71 @@ export function ProductForm({ product }: { product?: Product }) {
   const [values, setValues] = useState<ProductFormValues>(toFormValues(product));
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   function set<K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
+  async function uploadImages(files: FileList | null, target: "product" | "tryon") {
+    if (!files?.length) return;
+    setError(null);
+    setIsUploadingImage(true);
+
+    try {
+      for (const file of Array.from(files)) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append(
+          "image_type",
+          target === "product" ? "product_image" : "tryon_image"
+        );
+        const result = await apiRequest<{ secure_url: string }>("/admin/images", {
+          method: "POST",
+          token,
+          body: formData,
+        });
+
+        if (target === "product") {
+          setValues((current) => {
+            const currentUrls = current.image_urls
+              .split(",")
+              .map((url) => url.trim())
+              .filter(Boolean);
+            return {
+              ...current,
+              image_urls: [...new Set([...currentUrls, result.secure_url])].join(", "),
+            };
+          });
+        } else {
+          set("tryon_image_url", result.secure_url);
+        }
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not upload image.");
+    } finally {
+      setIsUploadingImage(false);
+    }
+  }
+
+  function removeProductImage(urlToRemove: string) {
+    set(
+      "image_urls",
+      values.image_urls
+        .split(",")
+        .map((url) => url.trim())
+        .filter((url) => url && url !== urlToRemove)
+        .join(", ")
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (isUploadingImage) {
+      setError("Wait for image uploads to finish before saving.");
+      return;
+    }
 
     const price = parseFloat(values.price);
     if (isNaN(price) || price <= 0) {
@@ -274,26 +331,88 @@ export function ProductForm({ product }: { product?: Product }) {
         <div className="space-y-3">
           <div>
             <label className="mb-1 block text-sm text-ink/70">
-              Image URLs (comma-separated)
+              Product Images
             </label>
             <input
-              value={values.image_urls}
-              onChange={(e) => set("image_urls", e.target.value)}
-              placeholder="/products/example-1.jpg, /products/example-2.jpg"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              disabled={isUploadingImage}
+              onChange={(e) => {
+                void uploadImages(e.currentTarget.files, "product");
+                e.currentTarget.value = "";
+              }}
               className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
             />
+            <p className="mt-1 text-xs text-ink/50">
+              JPEG, PNG, or WebP; up to 10 MB per image. Files upload to Cloudinary.
+            </p>
+            <ul className="mt-3 space-y-2">
+              {values.image_urls
+                .split(",")
+                .map((url) => url.trim())
+                .filter(Boolean)
+                .map((url, index) => (
+                  <li
+                    key={`${url}-${index}`}
+                    className="flex items-start justify-between gap-3 rounded-lg border border-border p-3 text-xs"
+                  >
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="break-all text-ink/70 underline"
+                    >
+                      Image {index + 1}: {url}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => removeProductImage(url)}
+                      className="shrink-0 text-clay"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+            </ul>
           </div>
           <div>
             <label className="mb-1 block text-sm text-ink/70">
-              Try-On Image URL (optional, transparent PNG)
+              Try-On Image (optional, transparent PNG)
             </label>
             <input
-              value={values.tryon_image_url}
-              onChange={(e) => set("tryon_image_url", e.target.value)}
-              placeholder="/products/tryon/example.png"
+              type="file"
+              accept="image/png"
+              disabled={isUploadingImage}
+              onChange={(e) => {
+                void uploadImages(e.currentTarget.files, "tryon");
+                e.currentTarget.value = "";
+              }}
               className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
             />
+            {values.tryon_image_url && (
+              <div className="mt-2 flex items-start justify-between gap-3 rounded-lg border border-border p-3 text-xs">
+                <a
+                  href={values.tryon_image_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="break-all text-ink/70 underline"
+                >
+                  {values.tryon_image_url}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => set("tryon_image_url", "")}
+                  className="shrink-0 text-clay"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
           </div>
+          {isUploadingImage && (
+            <p className="text-sm text-ink/50">Uploading image to Cloudinary…</p>
+          )}
         </div>
       </div>
 
