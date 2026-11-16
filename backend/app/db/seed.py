@@ -5,10 +5,8 @@ Populates the `products` collection with sample data so every later phase
 Run with:  python -m app.db.seed
 Safe to re-run — clears and re-inserts `products` each time.
 
-Note: image_urls/tryon_image_url point at placeholder paths under
-/public/products/... — real product photography and transparent try-on PNGs
-are a content task for you to drop into frontend/public/products/, not
-something this script can generate.
+The starter catalog has no product photography. Add product images through
+the admin panel so Cloudinary URLs are stored with each product.
 """
 
 import asyncio
@@ -32,8 +30,8 @@ SAMPLE_PRODUCTS = [
         "material": "acetate",
         "style": "classic",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/wayfarer-classic-1.jpg"],
-        "tryon_image_url": "/products/tryon/wayfarer-classic.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 24,
     },
     {
@@ -49,8 +47,8 @@ SAMPLE_PRODUCTS = [
         "material": "metal",
         "style": "minimal",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/oval-gold-line-1.jpg"],
-        "tryon_image_url": "/products/tryon/oval-gold-line.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 15,
     },
     {
@@ -66,8 +64,8 @@ SAMPLE_PRODUCTS = [
         "material": "acetate",
         "style": "vintage",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/round-tortoise-1.jpg"],
-        "tryon_image_url": "/products/tryon/round-tortoise.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 18,
     },
     {
@@ -83,8 +81,8 @@ SAMPLE_PRODUCTS = [
         "material": "metal",
         "style": "modern",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/rectangle-steel-1.jpg"],
-        "tryon_image_url": "/products/tryon/rectangle-steel.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 20,
     },
     {
@@ -100,8 +98,8 @@ SAMPLE_PRODUCTS = [
         "material": "acetate",
         "style": "bold",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/cat-eye-rose-1.jpg"],
-        "tryon_image_url": "/products/tryon/cat-eye-rose.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 12,
     },
     {
@@ -117,8 +115,8 @@ SAMPLE_PRODUCTS = [
         "material": "metal",
         "style": "classic",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/aviator-original-1.jpg"],
-        "tryon_image_url": "/products/tryon/aviator-original.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 22,
     },
     {
@@ -134,8 +132,8 @@ SAMPLE_PRODUCTS = [
         "material": "metal",
         "style": "minimal",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/minimal-round-silver-1.jpg"],
-        "tryon_image_url": "/products/tryon/minimal-round-silver.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 30,
     },
     {
@@ -151,8 +149,8 @@ SAMPLE_PRODUCTS = [
         "material": "acetate",
         "style": "bold",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/bold-square-onyx-1.jpg"],
-        "tryon_image_url": "/products/tryon/bold-square-onyx.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 9,
     },
     {
@@ -168,8 +166,8 @@ SAMPLE_PRODUCTS = [
         "material": "acetate",
         "style": "classic",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/everyday-oval-brown-1.jpg"],
-        "tryon_image_url": "/products/tryon/everyday-oval-brown.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 17,
     },
     {
@@ -185,8 +183,8 @@ SAMPLE_PRODUCTS = [
         "material": "plastic",
         "style": "modern",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/clear-rim-rectangle-1.jpg"],
-        "tryon_image_url": "/products/tryon/clear-rim-rectangle.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 26,
     },
     {
@@ -202,8 +200,8 @@ SAMPLE_PRODUCTS = [
         "material": "plastic",
         "style": "sport",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/sport-wrap-black-1.jpg"],
-        "tryon_image_url": "/products/tryon/sport-wrap-black.png",
+        "image_urls": [],
+        "tryon_image_url": None,
         "stock": 14,
     },
     {
@@ -219,7 +217,7 @@ SAMPLE_PRODUCTS = [
         "material": "beaded",
         "style": "classic",
         "brand": "Eynak Studio",
-        "image_urls": ["/products/chain-amber-beads-1.jpg"],
+        "image_urls": [],
         "tryon_image_url": None,
         "stock": 40,
     },
