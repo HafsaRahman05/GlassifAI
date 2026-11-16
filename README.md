@@ -74,6 +74,16 @@ copy .env.example .env                 # Windows
 At minimum, set a real value for `JWT_SECRET_KEY` in `backend/.env` (any long
 random string — do not commit this file).
 
+Add your Cloudinary credentials to `backend/.env`:
+```dotenv
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+CLOUDINARY_FOLDER=GlassifAI
+```
+The Cloudinary API secret stays on the backend; never put it in frontend
+environment variables or commit it.
+
 ---
 
 ## 3. Start MongoDB
@@ -101,8 +111,20 @@ existing products, run this instead (or after the starter seed):
 ```bash
 python -m app.db.seed_tryon_demo
 ```
-The demo product photos and transparent try-on overlays are included under
-`frontend/public/products/`.
+This uploads the included images to Cloudinary and saves their secure URLs in
+MongoDB: product photos go under `GlassifAI/product_image`, try-on PNGs under
+`GlassifAI/tryon_image`, the logo mark under `GlassifAI/logo_image`, and the
+homepage hero under `GlassifAI/extra_images`. Existing products are preserved;
+the four included try-on demo products are added or updated.
+
+In the admin product form, choose one or more product photos and (optionally)
+a transparent PNG try-on image. The backend uploads each file to Cloudinary;
+the product is saved with the returned Cloudinary URLs. JPEG, PNG, and WebP
+product images up to 10 MB are supported.
+
+Use **Admin → Site Images** to replace the homepage hero or upload a logo.
+Both are uploaded to their matching Cloudinary folders, and their URLs are
+saved in MongoDB.
 
 ## Create your first admin account
 
