@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     # CORS
     frontend_origin: str = "http://localhost:3000"
 
+    # Cloudinary
+    cloudinary_cloud_name: str | None = None
+    cloudinary_api_key: str | None = None
+    cloudinary_api_secret: str | None = None
+    cloudinary_folder: str = "eynak/products"
+
     # AI (used from Phase 9 onward)
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.1:8b"
