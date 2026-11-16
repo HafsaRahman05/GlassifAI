@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, Package, Receipt, Users } from "lucide-react";
+import { Image, LayoutDashboard, Package, Receipt, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +9,7 @@ import { Logo } from "@/components/layout/Logo";
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/site-assets", label: "Site Images", icon: Image },
   { href: "/admin/orders", label: "Orders", icon: Receipt },
   { href: "/admin/customers", label: "Customers", icon: Users },
 ];
