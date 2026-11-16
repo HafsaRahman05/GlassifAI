@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from app.api.deps import get_current_admin
 from app.db.mongodb import get_db
 from app.models.product import ProductCreate, ProductInDB, ProductUpdate
+from app.services.cloudinary_storage import is_cloudinary_url
 from app.services.products import get_product_by_id, list_products, to_object_id
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -15,6 +16,17 @@ class ProductListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+def validate_cloudinary_image_urls(
+    image_urls: list[str] | None, tryon_image_url: str | None
+) -> None:
+    urls = (image_urls or []) + ([tryon_image_url] if tryon_image_url else [])
+    if any(not is_cloudinary_url(url) for url in urls):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Product images must be uploaded to Cloudinary first.",
+        )
 
 
 @router.get("", response_model=ProductListResponse)
@@ -75,6 +87,7 @@ async def get_product(product_id: str, db: AsyncIOMotorDatabase = Depends(get_db
     dependencies=[Depends(get_current_admin)],
 )
 async def create_product(payload: ProductCreate, db: AsyncIOMotorDatabase = Depends(get_db)):
+    validate_cloudinary_image_urls(payload.image_urls, payload.tryon_image_url)
     doc = payload.model_dump()
     result = await db.products.insert_one({**doc, "rating_avg": 0.0, "rating_count": 0})
     created = await db.products.find_one({"_id": result.inserted_id})
@@ -89,11 +102,14 @@ async def create_product(payload: ProductCreate, db: AsyncIOMotorDatabase = Depe
 async def update_product(
     product_id: str, payload: ProductUpdate, db: AsyncIOMotorDatabase = Depends(get_db)
 ):
-    updates = {k: v for k, v in payload.model_dump().items() if v is not None}
+    updates = payload.model_dump(exclude_unset=True)
     if not updates:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="No fields provided to update."
         )
+    validate_cloudinary_image_urls(
+        updates.get("image_urls"), updates.get("tryon_image_url")
+    )
 
     try:
         oid = to_object_id(product_id)
