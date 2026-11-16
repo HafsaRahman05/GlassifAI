@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import admin, auth, cart, chat, health, orders, products, reviews, stylist, wishlist
+from app.api.routes import admin, auth, cart, chat, health, orders, products, reviews, site_assets, stylist, wishlist
 from app.core.config import settings
 from app.db.indexes import ensure_indexes
 from app.db.mongodb import close_mongo_connection, connect_to_mongo, database
@@ -48,3 +48,4 @@ app.include_router(reviews.router)
 app.include_router(chat.router)
 app.include_router(stylist.router)
 app.include_router(admin.router)
+app.include_router(site_assets.router)
