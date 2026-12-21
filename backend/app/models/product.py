@@ -36,6 +36,7 @@ class ProductBase(BaseModel):
     brand: str
     image_urls: list[str] = []
     tryon_image_url: str | None = None
+    tryon_model_url: str | None = None
     stock: int = Field(ge=0, default=0)
 
 
@@ -60,6 +61,7 @@ class ProductUpdate(BaseModel):
     brand: str | None = None
     image_urls: list[str] | None = None
     tryon_image_url: str | None = None
+    tryon_model_url: str | None = None
     stock: int | None = None
 
 

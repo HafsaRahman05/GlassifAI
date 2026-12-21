@@ -38,7 +38,7 @@ export function AddToCartControls({ product }: { product: Product }) {
     return (
       <button
         disabled
-        className="w-full rounded-full bg-ink/20 px-6 py-3 text-sm font-medium text-ink/50"
+        className="w-full rounded-full bg-ink/20 px-6 py-3 text-sm font-medium text-clay"
       >
         Out of stock
       </button>
@@ -50,7 +50,7 @@ export function AddToCartControls({ product }: { product: Product }) {
       <div className="flex items-center gap-3">
         <div className="flex items-center rounded-full border border-border">
           <button
-            className="px-3 py-2 text-ink/70"
+            className="px-3 py-2 text-clay"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             aria-label="Decrease quantity"
           >
@@ -58,7 +58,7 @@ export function AddToCartControls({ product }: { product: Product }) {
           </button>
           <span className="w-6 text-center text-sm text-ink">{quantity}</span>
           <button
-            className="px-3 py-2 text-ink/70"
+            className="px-3 py-2 text-clay"
             onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
             aria-label="Increase quantity"
           >
@@ -74,7 +74,7 @@ export function AddToCartControls({ product }: { product: Product }) {
         </button>
       </div>
       {message && (
-        <p className={`text-sm ${status === "error" ? "text-clay" : "text-olive"}`}>
+        <p className={`text-sm ${status === "error" ? "text-clay" : "text-ink"}`}>
           {message}
         </p>
       )}

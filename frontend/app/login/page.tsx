@@ -35,23 +35,23 @@ export default function LoginPage() {
       <h1 className="mb-8 font-display text-3xl text-ink">Log In</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1 block text-sm text-ink/70">Email</label>
+          <label className="mb-1 block text-sm text-clay">Email</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+            className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm text-ink/70">Password</label>
+          <label className="mb-1 block text-sm text-clay">Password</label>
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+            className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
           />
         </div>
         {error && <p className="text-sm text-clay">{error}</p>}
@@ -63,7 +63,7 @@ export default function LoginPage() {
           {isSubmitting ? "Logging in…" : "Log In"}
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-ink/60">
+      <p className="mt-6 text-center text-sm text-clay">
         Don&apos;t have an account?{" "}
         <Link href="/register" className="text-clay hover:underline">
           Register

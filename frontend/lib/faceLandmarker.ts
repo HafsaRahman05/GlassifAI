@@ -26,8 +26,15 @@ export async function loadFaceLandmarker(): Promise<FaceLandmarker> {
           "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
       },
       outputFaceBlendshapes: false,
+      // 3D head pose (position + rotation + scale) used by the 3D glasses.
+      outputFacialTransformationMatrixes: true,
       runningMode: "VIDEO" as const,
-      numFaces: 2,
+      numFaces: 1,
+      // Lower thresholds keep tracking alive when the head turns a lot
+      // (and with scarf/mask, where the face is partly covered).
+      minFaceDetectionConfidence: 0.3,
+      minFacePresenceConfidence: 0.3,
+      minTrackingConfidence: 0.3,
     };
     let landmarker: FaceLandmarker;
     try {

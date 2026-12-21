@@ -54,7 +54,7 @@ export function Logo({ className = "" }: { className?: string }) {
           />
         </svg>
       )}
-      <span className="font-display text-lg leading-none tracking-tight text-ink">
+      <span className="font-logo text-lg leading-none tracking-tight text-[#221C15]">
         eynak online
       </span>
     </Link>

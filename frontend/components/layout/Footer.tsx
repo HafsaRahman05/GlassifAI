@@ -44,7 +44,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-ink/70 hover:text-ink"
+                    className="text-sm text-clay hover:text-ink"
                   >
                     {link.label}
                   </Link>
@@ -55,7 +55,7 @@ export function Footer() {
         ))}
         <div>
           <Logo className="items-start" />
-          <p className="mt-3 text-sm text-ink/70">
+          <p className="mt-3 text-sm text-clay">
             Online eyewear, chosen for a better view — quality and authenticity
             you can trust.
           </p>

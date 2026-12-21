@@ -15,14 +15,29 @@ export default function AdminProductsPage() {
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  function load() {
-    apiRequest<ProductListResponse>("/products", { params: { page_size: 48 } })
-      .then((data) => setProducts(data.items))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load products."))
-      .finally(() => setIsLoading(false));
+  async function load() {
+    try {
+      const firstPage = await apiRequest<ProductListResponse>("/products", {
+        params: { page: 1, page_size: 48 },
+      });
+      const allProducts = [...firstPage.items];
+      for (let page = 2; allProducts.length < firstPage.total; page += 1) {
+        const nextPage = await apiRequest<ProductListResponse>("/products", {
+          params: { page, page_size: 48 },
+        });
+        allProducts.push(...nextPage.items);
+      }
+      setProducts(allProducts);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not load products.");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
-  useEffect(load, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   async function handleDelete(product: Product) {
     if (!confirm(`Delete "${product.name}"? This can't be undone.`)) return;
@@ -49,16 +64,17 @@ export default function AdminProductsPage() {
         </Link>
       </div>
 
-      {isLoading && <p className="text-sm text-ink/50">Loading…</p>}
+      {isLoading && <p className="text-sm text-clay">Loading…</p>}
       {error && <p className="text-sm text-clay">{error}</p>}
 
       {!isLoading && !error && (
-        <div className="overflow-x-auto rounded-card border border-border bg-white">
+        <div className="overflow-x-auto rounded-card border border-border bg-cream">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-cream text-left text-ink/60">
+              <tr className="border-b border-border bg-cream text-left text-clay">
                 <th className="px-4 py-3 font-normal">Product</th>
                 <th className="px-4 py-3 font-normal">Category</th>
+                <th className="px-4 py-3 font-normal">3D model</th>
                 <th className="px-4 py-3 font-normal">Price</th>
                 <th className="px-4 py-3 font-normal">Stock</th>
                 <th className="px-4 py-3 font-normal">Status</th>
@@ -69,16 +85,30 @@ export default function AdminProductsPage() {
               {products.map((p) => (
                 <tr key={p._id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3 text-ink">{p.name}</td>
-                  <td className="px-4 py-3 capitalize text-ink/60">{p.category}</td>
-                  <td className="px-4 py-3 text-ink/60">${p.price.toFixed(0)}</td>
-                  <td className="px-4 py-3 text-ink/60">{p.stock}</td>
+                  <td className="px-4 py-3 capitalize text-clay">{p.category}</td>
+                  <td className="px-4 py-3">
+                    {p.tryon_model_url ? (
+                      <a
+                        href={p.tryon_model_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-clay underline"
+                      >
+                        Cloudinary URL
+                      </a>
+                    ) : (
+                      <span className="text-clay">Not uploaded</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-clay">${p.price.toFixed(0)}</td>
+                  <td className="px-4 py-3 text-clay">{p.stock}</td>
                   <td className="px-4 py-3">
                     {p.stock === 0 ? (
                       <span className="text-clay">Out of stock</span>
                     ) : p.stock <= 5 ? (
                       <span className="text-clay">Low stock</span>
                     ) : (
-                      <span className="text-olive">In stock</span>
+                      <span className="text-ink">In stock</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -91,7 +121,7 @@ export default function AdminProductsPage() {
                     <button
                       onClick={() => handleDelete(p)}
                       disabled={deletingId === p._id}
-                      className="text-ink/40 hover:text-clay disabled:opacity-40"
+                      className="text-clay hover:text-clay disabled:opacity-40"
                       aria-label={`Delete ${p.name}`}
                     >
                       <Trash2 size={14} />

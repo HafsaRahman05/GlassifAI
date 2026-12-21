@@ -23,7 +23,7 @@ export function Pagination({ page, totalPages }: { page: number; totalPages: num
       >
         Previous
       </button>
-      <span className="px-3 text-sm text-ink/60">
+      <span className="px-3 text-sm text-clay">
         Page {page} of {totalPages}
       </span>
       <button

@@ -59,19 +59,19 @@ export default function SiteImagesPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="mb-6 font-display text-2xl text-ink">Site Images</h1>
-      <section className="rounded-card border border-border bg-white p-5">
+      <section className="rounded-card border border-border bg-cream p-5">
         <h2 className="mb-2 font-display text-sm text-ink">Homepage Hero</h2>
-        <p className="mb-4 text-sm text-ink/60">
+        <p className="mb-4 text-sm text-clay">
           Site images are stored in Cloudinary and their URLs are saved in the database.
         </p>
         {isLoading ? (
-          <p className="text-sm text-ink/50">Loading current image…</p>
+          <p className="text-sm text-clay">Loading current image…</p>
         ) : heroUrl ? (
           <div className="relative mb-4 aspect-[16/7] overflow-hidden rounded-lg bg-cream">
             <Image src={heroUrl} alt="Current homepage hero" fill className="object-cover" />
           </div>
         ) : (
-          <p className="mb-4 text-sm text-ink/50">No homepage hero image has been uploaded.</p>
+          <p className="mb-4 text-sm text-clay">No homepage hero image has been uploaded.</p>
         )}
         <input
           type="file"
@@ -81,19 +81,19 @@ export default function SiteImagesPage() {
             void handleUpload(event.currentTarget.files?.[0], "hero");
             event.currentTarget.value = "";
           }}
-          className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+          className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
         />
-        {isUploading && <p className="mt-2 text-sm text-ink/50">Uploading to Cloudinary…</p>}
+        {isUploading && <p className="mt-2 text-sm text-clay">Uploading to Cloudinary…</p>}
         {error && <p className="mt-3 text-sm text-clay">{error}</p>}
       </section>
 
-      <section className="mt-6 rounded-card border border-border bg-white p-5">
+      <section className="mt-6 rounded-card border border-border bg-cream p-5">
         <h2 className="mb-2 font-display text-sm text-ink">Logo Image</h2>
-        <p className="mb-4 text-sm text-ink/60">
+        <p className="mb-4 text-sm text-clay">
           Replaces the logo mark; the wordmark text stays editable in the site code.
         </p>
         {logoUrl ? (
-          <div className="mb-4 inline-flex rounded-lg border border-border bg-white p-4">
+          <div className="mb-4 inline-flex rounded-lg border border-border bg-cream p-4">
             <Image
               src={logoUrl}
               alt="Current logo mark"
@@ -104,7 +104,7 @@ export default function SiteImagesPage() {
             />
           </div>
         ) : (
-          <p className="mb-4 text-sm text-ink/50">
+          <p className="mb-4 text-sm text-clay">
             The default local logo mark is active until a Cloudinary logo is saved.
           </p>
         )}
@@ -116,7 +116,7 @@ export default function SiteImagesPage() {
             void handleUpload(event.currentTarget.files?.[0], "logo");
             event.currentTarget.value = "";
           }}
-          className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+          className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
         />
       </section>
     </div>

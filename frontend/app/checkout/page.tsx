@@ -28,7 +28,7 @@ export default function CheckoutPage() {
     return (
       <main className="mx-auto max-w-2xl px-6 py-16 text-center">
         <h1 className="font-display text-2xl text-ink">Checkout</h1>
-        <p className="mt-3 text-ink/60">
+        <p className="mt-3 text-body">
           Please{" "}
           <Link href="/login" className="text-clay hover:underline">
             log in
@@ -43,7 +43,7 @@ export default function CheckoutPage() {
     return (
       <main className="mx-auto max-w-2xl px-6 py-16 text-center">
         <h1 className="font-display text-2xl text-ink">Checkout</h1>
-        <p className="mt-3 text-ink/60">
+        <p className="mt-3 text-body">
           Your cart is empty.{" "}
           <Link href="/shop" className="text-clay hover:underline">
             Continue shopping
@@ -80,51 +80,51 @@ export default function CheckoutPage() {
         <form onSubmit={handleSubmit} className="space-y-4 md:col-span-2">
           <h2 className="font-display text-lg text-ink">Shipping Address</h2>
           <div>
-            <label className="mb-1 block text-sm text-ink/70">Address label</label>
+            <label className="mb-1 block text-sm text-clay">Address label</label>
             <input
               required
               value={form.label}
               onChange={(e) => setForm({ ...form, label: e.target.value })}
               placeholder="Home, Office, etc."
-              className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+              className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-ink/70">Street address</label>
+            <label className="mb-1 block text-sm text-clay">Street address</label>
             <input
               required
               value={form.line1}
               onChange={(e) => setForm({ ...form, line1: e.target.value })}
-              className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+              className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-1 block text-sm text-ink/70">City</label>
+              <label className="mb-1 block text-sm text-clay">City</label>
               <input
                 required
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+                className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm text-ink/70">Postal code</label>
+              <label className="mb-1 block text-sm text-clay">Postal code</label>
               <input
                 required
                 value={form.postal_code}
                 onChange={(e) => setForm({ ...form, postal_code: e.target.value })}
-                className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+                className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm text-ink/70">Phone</label>
+            <label className="mb-1 block text-sm text-clay">Phone</label>
             <input
               required
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-ink"
+              className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-ink"
             />
           </div>
           {error && <p className="text-sm text-clay">{error}</p>}
@@ -137,9 +137,9 @@ export default function CheckoutPage() {
           </button>
         </form>
 
-        <div className="h-fit rounded-card border border-border bg-white p-6">
+        <div className="h-fit rounded-card border border-border bg-cream p-6">
           <h2 className="mb-4 font-display text-lg text-ink">Order Summary</h2>
-          <ul className="space-y-2 text-sm text-ink/70">
+          <ul className="space-y-2 text-sm text-body">
             {items.map((item) => (
               <li key={item.product_id} className="flex justify-between">
                 <span>

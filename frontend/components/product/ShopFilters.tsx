@@ -44,7 +44,7 @@ export function ShopFilters() {
               className={`rounded-full border px-3 py-1 text-xs ${
                 isActive("category", c)
                   ? "border-ink bg-ink text-cream"
-                  : "border-border text-ink/70"
+                  : "border-border text-clay"
               }`}
             >
               {label(c)}
@@ -65,7 +65,7 @@ export function ShopFilters() {
               className={`rounded-full border px-3 py-1 text-xs ${
                 isActive("frame_shape", shape)
                   ? "border-ink bg-ink text-cream"
-                  : "border-border text-ink/70"
+                  : "border-border text-clay"
               }`}
             >
               {label(shape)}
@@ -86,7 +86,7 @@ export function ShopFilters() {
               className={`rounded-full border px-3 py-1 text-xs ${
                 isActive("frame_color", color)
                   ? "border-ink bg-ink text-cream"
-                  : "border-border text-ink/70"
+                  : "border-border text-clay"
               }`}
             >
               {label(color)}
@@ -98,7 +98,7 @@ export function ShopFilters() {
       <div>
         <h3 className="mb-2 font-display text-sm text-ink">Sort by</h3>
         <select
-          className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink"
+          className="w-full rounded-lg border border-border bg-cream px-3 py-2 text-sm text-ink"
           value={searchParams.get("sort") ?? "newest"}
           onChange={(e) => updateParam("sort", e.target.value)}
         >

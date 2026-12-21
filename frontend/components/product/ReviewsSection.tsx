@@ -65,20 +65,20 @@ export function ReviewsSection({ productId }: { productId: string }) {
         Reviews {reviews.length > 0 && `(${reviews.length})`}
       </h2>
 
-      {isLoading && <p className="text-sm text-ink/50">Loading reviews…</p>}
+      {isLoading && <p className="text-sm text-clay">Loading reviews…</p>}
       {!isLoading && reviews.length === 0 && (
-        <p className="mb-6 text-sm text-ink/50">No reviews yet — be the first.</p>
+        <p className="mb-6 text-sm text-body">No reviews yet — be the first.</p>
       )}
 
       <div className="mb-8 space-y-4">
         {reviews.map((review) => (
-          <div key={review._id} className="rounded-card border border-border bg-white p-4">
+          <div key={review._id} className="rounded-card border border-border bg-cream p-4">
             <div className="flex items-center justify-between">
               <p className="font-medium text-ink">{review.user_name}</p>
               <StarRow rating={review.rating} />
             </div>
-            <p className="mt-2 text-sm text-ink/70">{review.comment}</p>
-            <p className="mt-2 text-xs text-ink/40">
+            <p className="mt-2 text-sm text-body">{review.comment}</p>
+            <p className="mt-2 text-xs text-body">
               {new Date(review.created_at).toLocaleDateString()}
             </p>
           </div>
@@ -86,15 +86,15 @@ export function ReviewsSection({ productId }: { productId: string }) {
       </div>
 
       {!user && (
-        <p className="text-sm text-ink/50">Log in to leave a review.</p>
+        <p className="text-sm text-body">Log in to leave a review.</p>
       )}
 
       {user && alreadyReviewed && (
-        <p className="text-sm text-ink/50">You&apos;ve already reviewed this product.</p>
+        <p className="text-sm text-body">You&apos;ve already reviewed this product.</p>
       )}
 
       {user && !alreadyReviewed && (
-        <form onSubmit={handleSubmit} className="max-w-md space-y-3 rounded-card border border-border bg-white p-5">
+        <form onSubmit={handleSubmit} className="max-w-md space-y-3 rounded-card border border-border bg-cream p-5">
           <h3 className="font-display text-sm text-ink">Leave a review</h3>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -116,7 +116,7 @@ export function ReviewsSection({ productId }: { productId: string }) {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Share your thoughts on this product…"
-            className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-sm text-ink"
+            className="w-full rounded-lg border border-border bg-cream px-4 py-2.5 text-sm text-ink"
             rows={3}
           />
           {error && <p className="text-sm text-clay">{error}</p>}

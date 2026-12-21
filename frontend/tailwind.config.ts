@@ -9,16 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: "#F6F2EA",
-        ink: "#221C15",
-        clay: "#8A5A36",
-        olive: "#5F6B45",
-        sand: "#C9BBA1",
-        border: "#E3DACB",
+        cream: "var(--color-oyster-grey)",
+        ink: "var(--color-brand-blue)",
+        clay: "var(--color-terracotta)",
+        olive: "var(--color-sage)",
+        body: "var(--color-body-text)",
+        border: "var(--color-sage)",
       },
       fontFamily: {
+        sans: ["var(--font-body)", "sans-serif"],
         display: ["var(--font-display)"],
         body: ["var(--font-body)"],
+        logo: ["var(--font-logo)", "serif"],
       },
       borderRadius: {
         card: "10px",

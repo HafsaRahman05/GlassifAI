@@ -8,7 +8,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body className="font-body" style={{ backgroundColor: "#F6F2EA", color: "#221C15" }}>
+      <body className="bg-cream font-body text-body">
         <main className="mx-auto flex max-w-lg flex-col items-center px-6 py-24 text-center">
           <p className="font-display text-2xl">Something went wrong</p>
           <p className="mt-2 text-sm opacity-70">
@@ -17,8 +17,7 @@ export default function GlobalError({
           </p>
           <button
             onClick={reset}
-            className="mt-6 rounded-full px-6 py-3 text-sm font-medium"
-            style={{ backgroundColor: "#221C15", color: "#F6F2EA" }}
+            className="mt-6 rounded-full bg-ink px-6 py-3 text-sm font-medium text-cream hover:bg-ink/90"
           >
             Try again
           </button>

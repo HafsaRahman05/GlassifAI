@@ -8,6 +8,7 @@ import type { FaceLandmarker } from "@mediapipe/tasks-vision";
 import { TryOnProductPicker } from "@/components/tryon/TryOnProductPicker";
 import { computeGlassesTransform, type NormalizedLandmark } from "@/lib/faceTryOn";
 import { analyzeFace } from "@/lib/faceShape";
+import { Glasses3D } from "@/lib/glasses3d";
 import { loadFaceLandmarker, resetFaceLandmarkerLoad } from "@/lib/faceLandmarker";
 import { isTTSSupported, speak, stopSpeaking } from "@/lib/tts";
 import { apiRequest, ApiError } from "@/lib/api";
@@ -43,6 +44,14 @@ const STATUS_MESSAGES: Record<Status, string | null> = {
   multiple_faces: "Multiple faces detected. Please make sure only one person is in frame.",
 };
 
+/** Model URL, also accepting a .glb pasted into the image field by mistake. */
+function getModelUrl(p?: Product | null): string | null {
+  if (!p) return null;
+  if (p.tryon_model_url) return p.tryon_model_url;
+  const img = p.tryon_image_url?.split("?")[0].toLowerCase();
+  return img && (img.endsWith(".glb") || img.endsWith(".gltf")) ? p.tryon_image_url : null;
+}
+
 export default function TryOnPage() {
   return (
     <Suspense fallback={<main className="mx-auto max-w-3xl px-6 py-10 text-sm text-ink/50">Loading…</main>}>
@@ -60,12 +69,17 @@ function TryOnContent() {
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const glassesImgRef = useRef<HTMLImageElement | null>(null);
+  const canvas3dRef = useRef<HTMLCanvasElement>(null);
+  const glasses3dRef = useRef<Glasses3D | null>(null);
 
   const [status, setStatus] = useState<Status>("camera_starting");
   const [setupAttempt, setSetupAttempt] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoadError, setProductsLoadError] = useState(false);
+  const [productsLoadAttempt, setProductsLoadAttempt] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
+  const [modelError, setModelError] = useState<string | null>(null);
   const lastLandmarksRef = useRef<NormalizedLandmark[] | null>(null);
 
   const [stylistState, setStylistState] = useState<"idle" | "loading" | "error">("idle");
@@ -81,14 +95,59 @@ function TryOnContent() {
   useEffect(() => {
     apiRequest<ProductListResponse>("/products", { params: { page_size: 48 } })
       .then((data) => {
-        const eligible = data.items.filter((p) => p.tryon_image_url);
+        const eligible = data.items.filter((p) => p.tryon_image_url || p.tryon_model_url);
         setProducts(eligible);
+        setProductsLoadError(false);
         const preselected = eligible.find((p) => p._id === preselectedId);
         setSelectedProduct(preselected ?? eligible[0] ?? null);
       })
-      .catch(() => setProducts([]));
+      .catch((error: unknown) => {
+        console.error("Failed to load try-on products:", error);
+        setProducts([]);
+        setProductsLoadError(true);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productsLoadAttempt]);
+
+  // 3D renderer: created once, reused across products.
+  useEffect(() => {
+    const c = canvas3dRef.current;
+    if (!c) return;
+    let g: Glasses3D | null = null;
+    try {
+      g = new Glasses3D(c);
+      glasses3dRef.current = g;
+    } catch {
+      glasses3dRef.current = null; // WebGL unavailable -> PNG fallback
+    }
+    return () => {
+      g?.dispose();
+      glasses3dRef.current = null;
+    };
   }, []);
+
+  // Load the 3D model (if the product has one) when the selection changes.
+  useEffect(() => {
+    const g = glasses3dRef.current;
+    const url = getModelUrl(selectedProduct);
+    setModelError(null);
+    if (!g) return;
+    if (!url) {
+      // Product has no 3D model: remove the previous one so the flat PNG is used.
+      g.unload();
+      return;
+    }
+    let stale = false;
+    g.loadModel(url).catch((err) => {
+      if (stale) return;
+      g.clear();
+      console.error("3D model failed to load:", url, err);
+      setModelError(url);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [selectedProduct]);
 
   // Load the glasses PNG whenever the selected product changes.
   useEffect(() => {
@@ -99,10 +158,11 @@ function TryOnContent() {
     setVoiceState("idle");
     setVoiceError(null);
     stopSpeaking();
-    if (!selectedProduct?.tryon_image_url) {
+    if (!selectedProduct?.tryon_image_url || getModelUrl(selectedProduct) === selectedProduct.tryon_image_url) {
       glassesImgRef.current = null;
       return;
     }
+    // A 3D model does not need the flat image, so skip it and its error.
     const img = new window.Image();
     img.src = selectedProduct.tryon_image_url;
     img.onload = () => {
@@ -217,8 +277,8 @@ function TryOnContent() {
         if (cancelled || !video || !canvas || !landmarker) return;
 
         if (video.readyState >= 2) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
+          if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
+          if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
 
           const result = landmarker.detectForVideo(video, performance.now());
           const ctx = canvas.getContext("2d");
@@ -226,22 +286,30 @@ function TryOnContent() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             if (result.faceLandmarks.length === 0) {
+              glasses3dRef.current?.render(null, null, canvas.width, canvas.height);
               setStatus("no_face");
             } else if (result.faceLandmarks.length > 1) {
               setStatus("multiple_faces");
             } else {
               setStatus("tracking");
               lastLandmarksRef.current = result.faceLandmarks[0];
-              const transform = computeGlassesTransform(result.faceLandmarks[0]);
-              const img = glassesImgRef.current;
-              if (transform && img) {
-                const w = transform.width * canvas.width;
-                const h = w * (img.height / img.width);
-                ctx.save();
-                ctx.translate(transform.centerX * canvas.width, transform.centerY * canvas.height);
-                ctx.rotate(transform.angle);
-                ctx.drawImage(img, -w / 2, -h / 2, w, h);
-                ctx.restore();
+              const g3d = glasses3dRef.current;
+              const pose = result.facialTransformationMatrixes?.[0]?.data;
+              if (g3d && g3d.hasModel() && pose) {
+                g3d.render(pose, result.faceLandmarks[0], canvas.width, canvas.height);
+              } else {
+                g3d?.render(null, null, canvas.width, canvas.height);
+                const transform = computeGlassesTransform(result.faceLandmarks[0]);
+                const img = glassesImgRef.current;
+                if (transform && img) {
+                  const w = transform.width * canvas.width;
+                  const h = w * (img.height / img.width);
+                  ctx.save();
+                  ctx.translate(transform.centerX * canvas.width, transform.centerY * canvas.height);
+                  ctx.rotate(transform.angle);
+                  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                  ctx.restore();
+                }
               }
             }
           }
@@ -326,24 +394,18 @@ function TryOnContent() {
   }
 
   const compatibilityColor: Record<string, string> = {
-    High: "text-olive",
-    Medium: "text-clay",
-    Low: "text-clay",
+    High: "text-[#c7d9a8]",
+    Medium: "text-[#f4c989]",
+    Low: "text-[#f0a99b]",
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
-      <h1 className="mb-2 font-display text-3xl text-ink">Virtual Try-On</h1>
-      <p className="mb-6 text-sm text-ink/60">
-        A preview to help you get a feel for the fit — lighting, camera
-        quality, and head angle can all affect accuracy. This isn&apos;t a
-        guarantee of real-world fit.
-      </p>
-
-      <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-border bg-ink/5">
-        <div className="h-full w-full [transform:scaleX(-1)]">
-          <video ref={videoRef} className="h-full w-full object-cover" muted playsInline />
+    <main className="relative h-[calc(100svh-90px)] overflow-hidden bg-ink text-white">
+      <div className="absolute inset-0 bg-ink">
+        <div className="absolute inset-0 h-full w-full [transform:scaleX(-1)]">
+          <video ref={videoRef} className="absolute inset-0 h-full w-full object-cover" muted playsInline />
           <canvas ref={canvasRef} className="absolute inset-0 h-full w-full object-cover" />
+          <canvas ref={canvas3dRef} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
           {(status === "camera_starting" || status === "model_loading") && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-ink/50 p-6 text-center text-white">
               <Loader2 className="animate-spin" size={28} />
@@ -367,51 +429,44 @@ function TryOnContent() {
             </div>
           )}
         </div>
-      </div>
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/55 to-transparent" />
+        <div className="absolute left-4 right-4 top-4 flex items-start justify-between gap-3 text-white sm:left-6 sm:right-6 sm:top-6">
+          <div>
+            <h1 className="font-display text-xl sm:text-2xl">Virtual Try-On</h1>
+            <p className="mt-1 max-w-md text-xs text-white/75 sm:text-sm">
+              Preview the fit live. Lighting and camera angle can affect accuracy.
+            </p>
+          </div>
+          {!isSetupPhase && (
+            <span className="rounded-full border border-white/25 bg-black/25 px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm">
+              {status === "tracking"
+                ? "Live try-on"
+                : status === "multiple_faces"
+                  ? "Multiple faces"
+                  : status === "no_face"
+                    ? "No face detected"
+                    : "Camera"}
+            </span>
+          )}
+        </div>
 
-      {!isSetupPhase && message && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-clay">
-          <AlertTriangle size={14} /> {message}
-        </p>
-      )}
-
-      {imageLoadFailed && selectedProduct && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-ink/50">
-          <Camera size={14} /> Try-on image isn&apos;t available for &quot;{selectedProduct.name}&quot; yet.
-        </p>
-      )}
-
-      <div className="mt-6">
-        <h2 className="mb-2 font-display text-sm text-ink">Choose a frame</h2>
-        <TryOnProductPicker
-          products={products}
-          selectedId={selectedProduct?._id ?? null}
-          onSelect={setSelectedProduct}
-        />
-      </div>
-
-      <div className="mt-6">
-        <button
-          onClick={handleAskStylist}
-          disabled={status !== "tracking" || !selectedProduct || stylistState === "loading"}
-          className="flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-cream hover:bg-ink/90 disabled:opacity-40"
-        >
-          <Sparkles size={16} />
-          {stylistState === "loading" ? "Analyzing…" : "Ask AI Stylist"}
-        </button>
-        <p className="mt-2 text-xs text-ink/40">
-          Face-shape matching is an AI-powered style suggestion, not an exact
-          measurement — think of it as a second opinion, not a rule.
-        </p>
+        {!isSetupPhase && (modelError || (imageLoadFailed && selectedProduct && !getModelUrl(selectedProduct))) && (
+          <p className="absolute left-1/2 top-24 z-10 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-black/65 px-4 py-2 text-center text-xs text-white shadow-lg backdrop-blur-md sm:top-28">
+            <AlertTriangle size={14} className="shrink-0 text-clay" />
+            {modelError
+              ? "3D model could not be loaded. Check that the product link opens a .glb file."
+              : `Try-on image isn’t available for “${selectedProduct?.name}” yet.`}
+          </p>
+        )}
 
         {stylistState === "error" && stylistError && (
-          <p className="mt-3 flex items-center gap-2 text-sm text-clay">
-            <AlertTriangle size={14} /> {stylistError}
+          <p className="absolute bottom-36 left-4 right-4 z-10 flex items-center gap-2 rounded-xl bg-black/75 p-3 text-xs text-white backdrop-blur-md sm:bottom-32 sm:left-auto sm:right-6 sm:max-w-sm">
+            <AlertTriangle size={14} className="shrink-0 text-clay" /> {stylistError}
           </p>
         )}
 
         {stylistResult && (
-          <div className="mt-4 rounded-card border border-border bg-white p-5">
+          <div className="absolute bottom-36 left-4 right-4 z-10 rounded-xl border border-white/15 bg-black/75 p-4 text-white shadow-lg backdrop-blur-md sm:bottom-32 sm:left-auto sm:right-6 sm:w-80">
             <div className="flex items-start justify-between gap-3">
               <p className={`text-sm font-medium ${compatibilityColor[stylistResult.compatibility] ?? "text-ink"}`}>
                 {stylistResult.compatibility} match
@@ -433,7 +488,7 @@ function TryOnContent() {
                       });
                     }
                   }}
-                  className="flex shrink-0 items-center gap-1 text-xs text-ink/60 hover:text-ink"
+                  className="flex shrink-0 items-center gap-1 text-xs text-white/70 hover:text-white"
                   aria-label={voiceState === "speaking" ? "Stop voice playback" : "Play voice explanation"}
                 >
                   {voiceState === "speaking" ? <VolumeX size={14} /> : <Volume2 size={14} />}
@@ -441,9 +496,9 @@ function TryOnContent() {
                 </button>
               )}
             </div>
-            <p className="mt-2 text-sm text-ink/70">{stylistResult.explanation}</p>
+            <p className="mt-2 text-sm text-white/80">{stylistResult.explanation}</p>
             {voiceState === "unsupported" && (
-              <p className="mt-3 text-xs text-ink/40">
+              <p className="mt-3 text-xs text-white/50">
                 Voice playback isn&apos;t supported in this browser — showing text only.
               </p>
             )}
@@ -452,6 +507,47 @@ function TryOnContent() {
             )}
           </div>
         )}
+
+        <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/60 to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-12 sm:px-6 sm:pb-6">
+          <div className="flex items-end gap-3 sm:gap-6">
+            <div className="min-w-0 flex-1">
+              <h2 className="mb-2 text-xs font-medium text-white/85">Choose a frame</h2>
+              {productsLoadError ? (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-white/80">
+                  <span>Couldn’t load frames. Check that the backend and MongoDB are running.</span>
+                  <button
+                    onClick={() => setProductsLoadAttempt((attempt) => attempt + 1)}
+                    className="rounded-full border border-white/40 px-3 py-1 font-medium text-white hover:bg-white/10"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : (
+                <TryOnProductPicker
+                  products={products}
+                  selectedId={selectedProduct?._id ?? null}
+                  onSelect={setSelectedProduct}
+                  overlay
+                />
+              )}
+            </div>
+            <button
+              onClick={handleAskStylist}
+              disabled={status !== "tracking" || !selectedProduct || stylistState === "loading"}
+              className="mb-1 flex shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-white px-3.5 py-2 text-xs font-semibold text-ink shadow-lg transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-4"
+            >
+              {stylistState === "loading" ? (
+                <Loader2 className="animate-spin" size={14} />
+              ) : (
+                <Sparkles size={14} />
+              )}
+              {stylistState === "loading" ? "Analyzing…" : "AI Stylist"}
+            </button>
+          </div>
+          <p className="mt-2 hidden text-[10px] text-white/50 sm:block">
+            AI style suggestions are a second opinion, not an exact fit measurement.
+          </p>
+        </div>
       </div>
     </main>
   );

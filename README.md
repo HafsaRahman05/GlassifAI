@@ -122,6 +122,19 @@ a transparent PNG try-on image. The backend uploads each file to Cloudinary;
 the product is saved with the returned Cloudinary URLs. JPEG, PNG, and WebP
 product images up to 10 MB are supported.
 
+To upload the supplied 3D eyewear collection and add each model as a product,
+run this from `backend`:
+```bash
+python -m app.db.import_3d_products "C:\Users\DELL\Downloads\3D frames"
+```
+The importer uploads each `.glb` as a Cloudinary raw asset, saves its secure
+URL to `tryon_model_url`, and creates or updates the matching product without
+deleting other catalog items. Models larger than Cloudinary's 10 MB per-file
+limit are optimized before upload; Node.js/npm is required for this step.
+The default generated price is $89 and stock is 20; adjust either value in
+Admin → Products after import. Product details load the Cloudinary-hosted 3D
+model, and the same URL powers virtual try-on.
+
 Use **Admin → Site Images** to replace the homepage hero or upload a logo.
 Both are uploaded to their matching Cloudinary folders, and their URLs are
 saved in MongoDB.

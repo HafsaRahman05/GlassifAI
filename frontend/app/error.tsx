@@ -16,7 +16,7 @@ export default function Error({
   return (
     <main className="mx-auto flex max-w-lg flex-col items-center px-6 py-24 text-center">
       <p className="font-display text-2xl text-ink">Something went wrong</p>
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-clay">
         An unexpected error occurred loading this page. You can try again.
       </p>
       <button

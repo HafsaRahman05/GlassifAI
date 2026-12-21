@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AddToCartControls } from "@/components/product/AddToCartControls";
 import { ReviewsSection } from "@/components/product/ReviewsSection";
+import { ModelPreview } from "@/components/product/ModelPreview";
 import { apiRequest, ApiError } from "@/lib/api";
 import type { Product, ProductListResponse } from "@/lib/types";
 
@@ -52,7 +53,13 @@ export default async function ProductDetailPage({
       <div className="grid gap-10 md:grid-cols-2">
         <div className="space-y-3">
           <div className="relative aspect-square overflow-hidden rounded-card border border-border bg-white">
-            {product.image_urls[0] ? (
+            {product.tryon_model_url ? (
+              <ModelPreview
+                url={product.tryon_model_url}
+                label={product.name}
+                className="h-full w-full"
+              />
+            ) : product.image_urls[0] ? (
               <Image
                 src={product.image_urls[0]}
                 alt={product.name}
@@ -133,7 +140,7 @@ export default async function ProductDetailPage({
             <AddToCartControls product={product} />
           </div>
 
-          {product.tryon_image_url && (
+          {(product.tryon_image_url || product.tryon_model_url) && (
             <Link
               href={`/try-on?product=${product._id}`}
               className="mt-3 block text-center text-sm text-clay hover:underline"

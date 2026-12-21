@@ -31,7 +31,7 @@ export default function WishlistPage() {
     return (
       <main className="mx-auto max-w-2xl px-6 py-16 text-center">
         <h1 className="font-display text-2xl text-ink">Your wishlist</h1>
-        <p className="mt-3 text-ink/60">
+        <p className="mt-3 text-clay">
           Please{" "}
           <Link href="/login" className="text-clay hover:underline">
             log in
@@ -45,10 +45,10 @@ export default function WishlistPage() {
   return (
     <main className="mx-auto max-w-6xl px-6 py-10">
       <h1 className="mb-8 font-display text-3xl text-ink">Your Wishlist</h1>
-      {isLoading && <p className="text-sm text-ink/50">Loading…</p>}
+      {isLoading && <p className="text-sm text-clay">Loading…</p>}
       {error && <p className="text-sm text-clay">{error}</p>}
       {!isLoading && !error && products.length === 0 && (
-        <p className="text-ink/60">
+        <p className="text-clay">
           Nothing saved yet. Browse the{" "}
           <Link href="/shop" className="text-clay hover:underline">
             shop

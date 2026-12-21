@@ -48,17 +48,17 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
         <div className="flex-1">
           {error ? (
-            <p className="rounded-card border border-border bg-white p-6 text-sm text-ink/60">
+            <p className="rounded-card border border-border bg-cream p-6 text-sm text-clay">
               {error}
             </p>
           ) : items.length === 0 ? (
-            <p className="rounded-card border border-border bg-white p-6 text-sm text-ink/60">
+            <p className="rounded-card border border-border bg-cream p-6 text-sm text-clay">
               No products match these filters. Try clearing a filter or
               browsing all products.
             </p>
           ) : (
             <>
-              <p className="mb-4 text-sm text-ink/50">{total} products</p>
+              <p className="mb-4 text-sm text-clay">{total} products</p>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 {items.map((product) => (
                   <ProductCard key={product._id} product={product} />

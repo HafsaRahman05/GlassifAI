@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Plus_Jakarta_Sans } from "next/font/google";
+import { Bodoni_Moda, DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 
-const bodoni = Bodoni_Moda({
+const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-body",
   weight: ["400", "500", "600", "700"],
+});
+
+const logoFont = Bodoni_Moda({
+  subsets: ["latin"],
+  variable: "--font-logo",
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -31,7 +37,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${bodoni.variable} ${jakarta.variable} font-sans bg-[#F8F9FA] text-[#0B1325] antialiased`}>
+      <body className={`${playfair.variable} ${dmSans.variable} ${logoFont.variable} font-sans bg-cream text-body antialiased`}>
         <AuthProvider>
           <CartProvider>
             <SiteChrome>{children}</SiteChrome>

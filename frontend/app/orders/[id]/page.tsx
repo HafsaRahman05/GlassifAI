@@ -39,13 +39,13 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
   }, [token, authLoading, params.id]);
 
   if (isLoading || authLoading) {
-    return <main className="mx-auto max-w-3xl px-6 py-16 text-sm text-ink/50">Loading…</main>;
+    return <main className="mx-auto max-w-3xl px-6 py-16 text-sm text-clay">Loading…</main>;
   }
 
   if (error || !order) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <p className="text-ink/60">{error ?? "Order not found."}</p>
+        <p className="text-clay">{error ?? "Order not found."}</p>
         <Link href="/orders" className="mt-4 inline-block text-clay hover:underline">
           Back to My Orders
         </Link>
@@ -58,15 +58,15 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
       {justConfirmed && (
-        <div className="mb-6 rounded-card border border-olive/30 bg-olive/10 p-4 text-sm text-olive">
+        <div className="mb-6 rounded-card border border-olive/30 bg-olive/10 p-4 text-sm text-ink">
           Your order has been placed successfully.
         </div>
       )}
 
-      <p className="text-sm text-ink/50">Order #{order._id.slice(-8)}</p>
+      <p className="text-sm text-clay">Order #{order._id.slice(-8)}</p>
       <h1 className="mt-1 font-display text-3xl text-ink">Order Tracking</h1>
 
-      <div className="mt-8 flex items-center justify-between rounded-card border border-border bg-white p-6">
+      <div className="mt-8 flex items-center justify-between rounded-card border border-border bg-cream p-6">
         {STEPS.map((step, i) => (
           <div key={step.key} className="flex flex-1 flex-col items-center text-center">
             <div className="flex w-full items-center">
@@ -76,7 +76,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
                 />
               )}
               {i <= currentStepIndex ? (
-                <CheckCircle2 size={22} className="shrink-0 text-olive" />
+                <CheckCircle2 size={22} className="shrink-0 text-ink" />
               ) : (
                 <Circle size={22} className="shrink-0 text-border" />
               )}
@@ -88,7 +88,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
             </div>
             <p
               className={`mt-2 text-xs ${
-                i <= currentStepIndex ? "font-medium text-ink" : "text-ink/40"
+                i <= currentStepIndex ? "font-medium text-ink" : "text-clay"
               }`}
             >
               {step.label}
@@ -98,9 +98,9 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
       </div>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <div className="rounded-card border border-border bg-white p-5">
+        <div className="rounded-card border border-border bg-cream p-5">
           <h2 className="mb-3 font-display text-sm text-ink">Items</h2>
-          <ul className="space-y-2 text-sm text-ink/70">
+          <ul className="space-y-2 text-sm text-clay">
             {order.items.map((item) => (
               <li key={item.product_id} className="flex justify-between">
                 <span>
@@ -116,9 +116,9 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
           </div>
         </div>
 
-        <div className="rounded-card border border-border bg-white p-5">
+        <div className="rounded-card border border-border bg-cream p-5">
           <h2 className="mb-3 font-display text-sm text-ink">Shipping Address</h2>
-          <p className="text-sm text-ink/70">
+          <p className="text-sm text-clay">
             {order.shipping_address.label}
             <br />
             {order.shipping_address.line1}

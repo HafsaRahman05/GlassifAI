@@ -21,7 +21,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   return (
     <div>
       <h1 className="mb-6 font-display text-2xl text-ink">Edit Product</h1>
-      {isLoading && <p className="text-sm text-ink/50">Loading…</p>}
+      {isLoading && <p className="text-sm text-clay">Loading…</p>}
       {error && <p className="text-sm text-clay">{error}</p>}
       {product && <ProductForm product={product} />}
     </div>

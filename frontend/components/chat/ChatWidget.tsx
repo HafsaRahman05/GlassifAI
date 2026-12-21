@@ -72,11 +72,11 @@ export function ChatWidget() {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {isOpen && (
-        <div className="mb-3 flex h-[480px] w-[340px] flex-col overflow-hidden rounded-card border border-border bg-white shadow-xl">
+        <div className="mb-3 flex h-[480px] w-[340px] flex-col overflow-hidden rounded-card border border-border bg-cream shadow-[0_16px_40px_rgba(3,22,120,0.12)]">
           <div className="flex items-center justify-between border-b border-border bg-cream px-4 py-3">
             <p className="font-display text-sm text-ink">Shopping Assistant</p>
             <button onClick={() => setIsOpen(false)} aria-label="Close chat">
-              <X size={18} className="text-ink/60" />
+              <X size={18} className="text-clay" />
             </button>
           </div>
 
@@ -98,7 +98,7 @@ export function ChatWidget() {
                       <Link
                         key={p._id}
                         href={`/products/${p._id}`}
-                        className="flex items-center gap-3 rounded-lg border border-border bg-white p-2 text-left hover:border-ink/40"
+                        className="flex items-center gap-3 rounded-lg border border-border bg-cream p-2 text-left hover:border-ink/40"
                       >
                         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-cream">
                           {p.image_url && (
@@ -107,7 +107,7 @@ export function ChatWidget() {
                         </div>
                         <div>
                           <p className="text-xs font-medium text-ink">{p.name}</p>
-                          <p className="text-xs text-ink/50">
+                          <p className="text-xs text-clay">
                             ${(p.discount_price ?? p.price).toFixed(0)}
                           </p>
                         </div>
@@ -117,7 +117,7 @@ export function ChatWidget() {
                 )}
               </div>
             ))}
-            {isSending && <p className="text-xs text-ink/40">Thinking…</p>}
+            {isSending && <p className="text-xs text-clay">Thinking…</p>}
           </div>
 
           <form onSubmit={handleSend} className="flex gap-2 border-t border-border p-3">
@@ -142,7 +142,7 @@ export function ChatWidget() {
 
       <button
         onClick={() => setIsOpen((v) => !v)}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-cream shadow-lg hover:bg-ink/90"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-cream shadow-[0_12px_28px_rgba(3,22,120,0.2)] hover:bg-ink/90"
         aria-label="Open shopping assistant"
       >
         <MessageCircle size={22} />

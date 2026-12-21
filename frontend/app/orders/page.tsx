@@ -37,7 +37,7 @@ export default function OrdersPage() {
     return (
       <main className="mx-auto max-w-2xl px-6 py-16 text-center">
         <h1 className="font-display text-2xl text-ink">My Orders</h1>
-        <p className="mt-3 text-ink/60">
+        <p className="mt-3 text-body">
           Please{" "}
           <Link href="/login" className="text-clay hover:underline">
             log in
@@ -51,10 +51,10 @@ export default function OrdersPage() {
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">
       <h1 className="mb-8 font-display text-3xl text-ink">My Orders</h1>
-      {isLoading && <p className="text-sm text-ink/50">Loading…</p>}
+      {isLoading && <p className="text-sm text-clay">Loading…</p>}
       {error && <p className="text-sm text-clay">{error}</p>}
       {!isLoading && !error && orders.length === 0 && (
-        <p className="text-ink/60">
+        <p className="text-body">
           You haven&apos;t placed any orders yet.{" "}
           <Link href="/shop" className="text-clay hover:underline">
             Start shopping
@@ -67,19 +67,19 @@ export default function OrdersPage() {
           <Link
             key={order._id}
             href={`/orders/${order._id}`}
-            className="block rounded-card border border-border bg-white p-5 hover:border-ink/40"
+            className="block rounded-card border border-border bg-cream p-5 hover:border-ink/40"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-display text-ink">Order #{order._id.slice(-8)}</p>
-                <p className="text-sm text-ink/50">
+                <p className="text-sm text-body">
                   {new Date(order.created_at).toLocaleDateString()} ·{" "}
                   {order.items.length} item{order.items.length !== 1 ? "s" : ""}
                 </p>
               </div>
               <div className="text-right">
                 <p className="font-medium text-ink">${order.total_amount.toFixed(0)}</p>
-                <p className="text-sm text-olive">{STATUS_LABELS[order.status]}</p>
+                <p className="text-sm text-ink">{STATUS_LABELS[order.status]}</p>
               </div>
             </div>
           </Link>

@@ -9,6 +9,7 @@ import { ChatWidget } from "@/components/chat/ChatWidget";
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const isTryOn = pathname === "/try-on";
 
   if (isAdmin) {
     // Admin routes render their own sidebar/topbar shell (see
@@ -21,8 +22,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     <>
       <Header />
       {children}
-      <Footer />
-      <ChatWidget />
+      {!isTryOn && <Footer />}
+      {!isTryOn && <ChatWidget />}
     </>
   );
 }

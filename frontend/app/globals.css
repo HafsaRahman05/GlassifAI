@@ -3,11 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --font-display: "Fraunces", serif;
-  --font-body: "Manrope", sans-serif;
+  --color-brand-blue: #031678;
+  --color-oyster-grey: #f0f1f0;
+  --color-terracotta: #826742;
+  --color-sage: #a7b49a;
+  --color-body-text: #1a1a1a;
+
+  --font-display: "Playfair Display", serif;
+  --font-body: "DM Sans", sans-serif;
 }
 
 body {
-  background-color: #f6f2ea;
-  color: #221c15;
+  background-color: var(--color-oyster-grey);
+  color: var(--color-body-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: 2px;
 }

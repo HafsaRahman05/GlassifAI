@@ -22,7 +22,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (isLoading || !user || user.role !== "admin") {
     return (
-      <div className="flex h-screen items-center justify-center bg-cream text-sm text-ink/50">
+      <div className="flex h-screen items-center justify-center bg-cream text-sm text-clay">
         {isLoading ? "Loading…" : "Redirecting…"}
       </div>
     );

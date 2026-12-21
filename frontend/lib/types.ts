@@ -32,6 +32,8 @@ export interface Product {
   brand: string;
   image_urls: string[];
   tryon_image_url: string | null;
+  /** Optional .glb 3D model for realistic try-on; falls back to tryon_image_url. */
+  tryon_model_url?: string | null;
   stock: number;
   rating_avg: number;
   rating_count: number;

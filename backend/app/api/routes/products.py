@@ -19,9 +19,13 @@ class ProductListResponse(BaseModel):
 
 
 def validate_cloudinary_image_urls(
-    image_urls: list[str] | None, tryon_image_url: str | None
+    image_urls: list[str] | None,
+    tryon_image_url: str | None,
+    tryon_model_url: str | None = None,
 ) -> None:
-    urls = (image_urls or []) + ([tryon_image_url] if tryon_image_url else [])
+    urls = (image_urls or []) + [
+        url for url in (tryon_image_url, tryon_model_url) if url
+    ]
     if any(not is_cloudinary_url(url) for url in urls):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -87,7 +91,9 @@ async def get_product(product_id: str, db: AsyncIOMotorDatabase = Depends(get_db
     dependencies=[Depends(get_current_admin)],
 )
 async def create_product(payload: ProductCreate, db: AsyncIOMotorDatabase = Depends(get_db)):
-    validate_cloudinary_image_urls(payload.image_urls, payload.tryon_image_url)
+    validate_cloudinary_image_urls(
+        payload.image_urls, payload.tryon_image_url, payload.tryon_model_url
+    )
     doc = payload.model_dump()
     result = await db.products.insert_one({**doc, "rating_avg": 0.0, "rating_count": 0})
     created = await db.products.find_one({"_id": result.inserted_id})
@@ -108,7 +114,9 @@ async def update_product(
             status_code=status.HTTP_400_BAD_REQUEST, detail="No fields provided to update."
         )
     validate_cloudinary_image_urls(
-        updates.get("image_urls"), updates.get("tryon_image_url")
+        updates.get("image_urls"),
+        updates.get("tryon_image_url"),
+        updates.get("tryon_model_url"),
     )
 
     try:

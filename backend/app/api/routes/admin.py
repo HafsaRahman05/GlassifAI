@@ -14,6 +14,7 @@ from app.services.cloudinary_storage import (
     CloudinaryNotConfiguredError,
     CloudinaryUploadError,
     upload_image,
+    upload_model,
 )
 
 router = APIRouter(
@@ -22,6 +23,7 @@ router = APIRouter(
 
 LOW_STOCK_THRESHOLD = 5
 MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024
+MAX_MODEL_SIZE_BYTES = 10 * 1024 * 1024
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
@@ -49,6 +51,43 @@ async def upload_product_image(
     image_type: Literal["product_image", "tryon_image"] = Form(...),
 ):
     secure_url = await store_uploaded_image(file, image_type)
+    return ImageUploadResponse(secure_url=secure_url)
+
+
+@router.post("/models", response_model=ImageUploadResponse)
+async def upload_product_model(file: UploadFile = File(...)):
+    if not file.filename or not file.filename.lower().endswith(".glb"):
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Upload a .glb 3D model.",
+        )
+
+    model_bytes = await file.read(MAX_MODEL_SIZE_BYTES + 1)
+    if not model_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="The 3D model is empty."
+        )
+    if len(model_bytes) > MAX_MODEL_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="3D model size must be 10 MB or less on the current Cloudinary account.",
+        )
+
+    try:
+        secure_url = await run_in_threadpool(
+            upload_model, model_bytes, file.filename
+        )
+    except CloudinaryNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Cloudinary is not configured. Set its credentials in backend/.env.",
+        ) from exc
+    except CloudinaryUploadError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Cloudinary could not store the 3D model. Please try again.",
+        ) from exc
+
     return ImageUploadResponse(secure_url=secure_url)
 
 
