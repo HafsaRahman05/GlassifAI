@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { FaceLandmarker } from "@mediapipe/tasks-vision";
 
+import { TryOnAssistant } from "@/components/tryon/TryOnAssistant";
 import { TryOnProductPicker } from "@/components/tryon/TryOnProductPicker";
 import { computeGlassesTransform, type NormalizedLandmark } from "@/lib/faceTryOn";
 import { analyzeFace } from "@/lib/faceShape";
@@ -549,6 +550,7 @@ function TryOnContent() {
           </p>
         </div>
       </div>
+      <TryOnAssistant />
     </main>
   );
 }

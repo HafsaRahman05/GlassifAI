@@ -20,8 +20,9 @@ system design. This README covers **setup and running the project only**.
 | Git | any recent | Version control |
 
 You do **not** need Ollama or an LLM model to explore Phases 1–10 — the AI
-Shopping Assistant works without it, using template replies. A TTS model
-is introduced later (Phase 13) and this README will be updated then.
+Shopping Assistant works without it, using template replies. Voice chat uses
+the browser's built-in speech APIs; no speech model or additional package is
+required.
 
 ---
 
@@ -73,6 +74,11 @@ copy .env.example .env                 # Windows
 
 At minimum, set a real value for `JWT_SECRET_KEY` in `backend/.env` (any long
 random string — do not commit this file).
+
+For local development, the backend accepts both `http://localhost:3000` and
+`http://127.0.0.1:3000` when `FRONTEND_ORIGIN` is set to either one. Browser
+microphone permission is origin-specific, so allow it for the exact URL you
+use to open the site.
 
 Add your Cloudinary credentials to `backend/.env`:
 ```dotenv
@@ -259,41 +265,49 @@ whether clicking the button while actually looking at a camera produces a
 sensible-feeling result — that's inherently a "does this feel right"
 judgment call for you to make.
 
-## Architecture note: Text-to-Speech (Phase 13)
+## Architecture note: Voice features (Phases 13 and 16)
 
 The original architecture review proposed a server-side local TTS engine
 (Piper) for the AI Stylist's voice. I changed that during implementation,
 and want to explain why rather than let it look like a shortcut.
 
-**What's implemented instead:** the browser's built-in Web Speech API
-(`speechSynthesis`), triggered client-side in `lib/tts.ts` right after the
-AI Stylist returns its explanation.
+**What's implemented instead:** the browser's built-in Web Speech APIs.
+`speechSynthesis` reads AI Stylist explanations and voice-chat replies;
+`SpeechRecognition` (or Chrome's prefixed `webkitSpeechRecognition`) turns
+push-to-talk input into text for the existing Shopping Assistant endpoint.
+On storefront pages, replies and product cards remain in the chat widget. On
+Virtual Try-On, a compact animated stylist avatar replaces the chat popup;
+tap the avatar once to start a hands-free listen/respond cycle.
 
 **Why the change:** Piper requires installing a Python TTS package and
 downloading a voice model file (tens of MB) before it works at all —
 another piece of local infrastructure to set up, on top of Ollama. The Web
 Speech API needs zero install, zero model download, and zero server
 compute; it's built into every modern browser and costs nothing to run.
-That's a better fit for "free-first, don't assume the person has anything
-installed" than adding a second local AI service. It also fully satisfies
-the spec's requirements: only the AI Stylist speaks (never the main
-chatbot), the user doesn't talk back to it, and there's a text fallback
-with a "voice unsupported" message if `speechSynthesis` isn't available.
+that's a better fit for "free-first, don't assume the person has anything
+installed" than adding a second local AI service. Voice chat offers English
+and Pakistani Urdu recognition/reply preferences. The backend uses the
+selected reply language and handles common Urdu shopping keywords; English
+text chat remains the default.
 
 **Trade-off, stated plainly:** voice quality and which voices are available
 depend on the visitor's OS and browser, rather than being identical for
 everyone the way a server-rendered Piper voice would be. For an academic
 demo this is a reasonable trade to make; if you'd rather have Piper's
-consistency, that's a valid alternative and the swap is contained entirely
-to `lib/tts.ts` plus a new backend `/stylist/speak` endpoint — the rest of
-the Stylist pipeline doesn't need to change.
+consistency, that's a valid alternative, but it would need a server-side
+speech endpoint and changes to both Stylist and chat playback.
 
-**Testing note:** `lib/tts.ts`'s voice-selection logic (picking the best
-available English voice, falling back sensibly when the preferred one isn't
-present) is a pure function and was unit-tested against 5 cases, all
-passing. Whether the actual playback sounds good, autoplays reliably after
-the button click, or reads clearly is untestable from here — same category
-of gap as the camera in Phase 11.
+Speech recognition support also varies by browser. Latest Chrome or Edge is
+recommended; microphone access requires permission and a secure context
+(`localhost` or HTTPS). Urdu speech playback requires an Urdu voice installed
+on the device; if none is available, the reply remains visible as text.
+Depending on the browser, speech recognition may use its online speech
+service. This is push-to-talk, not a background wake-word listener.
+
+**Testing note:** the shared TTS helper selects an installed voice matching
+the chosen language when available. Actual microphone permission,
+speech-recognition accuracy, and English/Urdu playback quality still need
+checking on real devices and browsers, just like camera behavior in Phase 11.
 
 ## Note: Admin Dashboard design reference (Phase 14)
 
@@ -332,6 +346,7 @@ bolted-on template.
 - [x] **Phase 11 — 2D Virtual Try-On** (see testing note below — this one genuinely needs your hands on a real camera)
 - [x] **Phase 12 — AI Stylist** (structured face/frame compatibility + LLM explanation; TTS/voice output is Phase 13)
 - [x] **Phase 13 — Text-to-Speech** (see architecture note below — implemented differently than originally planned, on purpose)
+- [x] **Phase 16 — Push-to-talk Shopping Assistant** (chat widget on storefront; animated voice avatar on Virtual Try-On)
 - [x] **Phase 14 — Admin Dashboard** (Dashboard, Products CRUD, Orders, Customers, Analytics — see note below on the reference design)
 - [x] **Phase 15 — UI/UX refinement & full testing** — see `CHECKLIST.md` for the complete requirement-by-requirement audit
 
@@ -356,6 +371,9 @@ of what's genuinely left open, rather than buried:
   large model, and it's fully unit-tested.
 - The chatbot has no multi-turn memory — each message is handled
   independently.
+- Voice recognition and TTS depend on browser/device support and installed
+  voices; Urdu free-form product search is limited to the deterministic
+  keyword/filter patterns currently supported.
 - The AI Stylist's face-shape classification is a simple, explainable
   geometric heuristic, not a trained model — matches the spec's
   requirement that this be presented as a style suggestion, not a precise

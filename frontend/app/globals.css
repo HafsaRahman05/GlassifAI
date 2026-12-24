@@ -22,3 +22,40 @@ body {
   outline: 2px solid var(--color-brand-blue);
   outline-offset: 2px;
 }
+
+@keyframes tryon-assistant-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes tryon-assistant-mouth {
+  0%,
+  100% {
+    transform: scaleY(0.65);
+  }
+  50% {
+    transform: scaleY(1.7);
+  }
+}
+
+.tryon-assistant-float {
+  animation: tryon-assistant-float 1.8s ease-in-out infinite;
+}
+
+.tryon-assistant-mouth-speaking {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tryon-assistant-mouth 240ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tryon-assistant-float,
+  .tryon-assistant-mouth-speaking {
+    animation: none;
+  }
+}

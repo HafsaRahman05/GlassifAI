@@ -27,9 +27,19 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+local_frontend_origins = {
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+}
+allowed_frontend_origins = (
+    sorted(local_frontend_origins)
+    if settings.frontend_origin in local_frontend_origins
+    else [settings.frontend_origin]
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
+    allow_origins=allowed_frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

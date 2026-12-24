@@ -1,4 +1,5 @@
 export interface SpeakOptions {
+  lang?: string;
   onStart?: () => void;
   onEnd?: () => void;
   onError?: (message: string) => void;
@@ -13,14 +14,30 @@ export function isTTSSupported(): boolean {
  * voice list. Pure function (no browser API calls itself) so it can be
  * unit-tested against a plain array of voice-like objects.
  */
-export function pickEnglishVoice(
-  voices: { lang: string; default: boolean }[]
-): { lang: string; default: boolean } | undefined {
+export function pickEnglishVoice<T extends { lang: string; default: boolean }>(
+  voices: T[]
+): T | undefined {
   return (
     voices.find((v) => v.lang === "en-US" && v.default) ||
     voices.find((v) => v.lang.startsWith("en-US")) ||
     voices.find((v) => v.lang.startsWith("en")) ||
     voices[0]
+  );
+}
+
+function pickVoice(
+  voices: SpeechSynthesisVoice[],
+  lang: string
+): SpeechSynthesisVoice | undefined {
+  const normalizedLang = lang.toLowerCase();
+  return (
+    voices.find((voice) => voice.lang.toLowerCase() === normalizedLang) ||
+    voices.find((voice) =>
+      voice.lang.toLowerCase().startsWith(normalizedLang.split("-")[0])
+    ) ||
+    (normalizedLang.startsWith("en")
+      ? pickEnglishVoice(voices)
+      : undefined)
   );
 }
 
@@ -43,8 +60,17 @@ export function speak(text: string, options: SpeakOptions = {}): void {
   window.speechSynthesis.cancel(); // stop anything already playing
 
   const utterance = new SpeechSynthesisUtterance(text);
-  const voice = pickEnglishVoice(window.speechSynthesis.getVoices());
-  if (voice) utterance.voice = voice as SpeechSynthesisVoice;
+  const lang = options.lang ?? "en-US";
+  const voices = window.speechSynthesis.getVoices();
+  const voice = pickVoice(voices, lang);
+  if (lang.toLowerCase().startsWith("ur") && voices.length > 0 && !voice) {
+    options.onError?.(
+      "No Urdu voice is installed on this device. The reply is still available as text."
+    );
+    return;
+  }
+  if (voice) utterance.voice = voice;
+  utterance.lang = lang;
   utterance.rate = 1;
   utterance.onstart = () => options.onStart?.();
   utterance.onend = () => options.onEnd?.();

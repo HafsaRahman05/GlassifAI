@@ -1,3 +1,5 @@
+from typing import Literal
+
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, Depends
@@ -15,6 +17,7 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 class ChatMessageRequest(BaseModel):
     message: str = Field(min_length=1, max_length=500)
+    language: Literal["en-US", "ur-PK"] = "en-US"
 
 
 class ProductSummary(BaseModel):
@@ -57,5 +60,7 @@ async def send_message(
     current_user: UserInDB | None = Depends(_optional_user),
     db: AsyncIOMotorDatabase = Depends(get_db),
 ):
-    result = await handle_chat_message(db, payload.message, current_user)
+    result = await handle_chat_message(
+        db, payload.message, current_user, payload.language
+    )
     return ChatMessageResponse(**result)

@@ -6,6 +6,21 @@ FRAME_COLORS = [
 ]
 FRAME_SHAPES = ["round", "square", "rectangle", "oval", "cat_eye", "aviator"]
 CATEGORIES = ["sunglasses", "eyeglasses", "accessories"]
+COLOR_ALIASES = {
+    "black": ("کالا", "کالی", "سیاہ", "kala", "kali"),
+    "gold": ("سنہری", "گولڈ", "sunehri"),
+    "silver": ("چاندی", "سلور", "chandi"),
+    "brown": ("بھورا", "بھوری", "bhoora", "bhura"),
+    "clear": ("شفاف", "clear"),
+}
+SHAPE_ALIASES = {
+    "round": ("گول",),
+    "square": ("چوکور", "مربع"),
+    "rectangle": ("مستطیل",),
+    "oval": ("اوول",),
+    "aviator": ("ایوی ایٹر", "aviator"),
+    "cat_eye": ("کیٹ آئی", "cat eye"),
+}
 GENDER_WORDS = {
     "men": "men", "man": "men", "male": "men",
     "women": "women", "woman": "women", "female": "women",
@@ -18,9 +33,19 @@ ORDER_STATUS_PATTERNS = [
     r"\bstatus.{0,20}order\b",
     r"\btrack(ing)?\b.*\border\b",
     r"\bhas my order shipped\b",
+    r"(?:میرا|میرے).{0,15}آرڈر",
+    r"آرڈر.{0,15}(?:کہاں|حالت|اسٹیٹس|پہنچا)",
+    r"\border.{0,20}(?:kahan|status|pohanch)",
 ]
-RETURN_POLICY_PATTERNS = [r"\breturn\b", r"\brefund\b", r"\bpolicy\b"]
-RECOMMEND_PATTERNS = [r"\brecommend\b", r"\bsuggest\b", r"\bwhat should i (get|buy|wear)\b"]
+RETURN_POLICY_PATTERNS = [
+    r"\breturn\b", r"\brefund\b", r"\bpolicy\b", r"واپسی", r"واپس",
+    r"ریفنڈ", r"\b(wapis|wapasi|refund)\b",
+]
+RECOMMEND_PATTERNS = [
+    r"\brecommend\b", r"\bsuggest\b", r"\bwhat should i (get|buy|wear)\b",
+    r"مشورہ", r"تجویز", r"کون\s*سا", r"کون\s*سی",
+    r"\b(sujhao|suggest|konsa|konsi)\b",
+]
 
 
 def extract_search_filters(message: str) -> dict:
@@ -35,18 +60,32 @@ def extract_search_filters(message: str) -> dict:
     filters: dict = {}
 
     for color in FRAME_COLORS:
-        if color in text:
+        if color in text or any(
+            alias in text for alias in COLOR_ALIASES.get(color, ())
+        ):
             filters["frame_color"] = color
             break
 
     for shape in FRAME_SHAPES:
         shape_word = shape.replace("_", "-")
-        if shape in text or shape_word in text:
+        if (
+            shape in text
+            or shape_word in text
+            or any(alias in text for alias in SHAPE_ALIASES.get(shape, ()))
+        ):
             filters["frame_shape"] = shape
             break
 
     for category in CATEGORIES:
-        if category in text or category[:-1] in text:  # "sunglass" etc.
+        aliases = {
+            "sunglasses": ("دھوپ کا چشمہ", "سن گلاسز", "sunglass"),
+            "eyeglasses": ("چشمہ", "عینک", "glasses", "frames"),
+        }
+        if (
+            category in text
+            or category[:-1] in text
+            or any(alias in text for alias in aliases.get(category, ()))
+        ):
             filters["category"] = category
             break
 
@@ -55,13 +94,28 @@ def extract_search_filters(message: str) -> dict:
             filters["gender"] = gender
             break
 
-    price_match = re.search(r"(?:under|below|less than|<)\s*\$?(\d+)", text)
-    if price_match:
-        filters["price_max"] = float(price_match.group(1))
+    if "women" not in filters.get("gender", "") and any(
+        word in text for word in ("خواتین", "عورت", "women")
+    ):
+        filters["gender"] = "women"
+    elif any(word in text for word in ("مرد", "مردوں", "men")):
+        filters["gender"] = "men"
 
-    price_over_match = re.search(r"(?:over|above|more than|>)\s*\$?(\d+)", text)
+    price_match = re.search(
+        r"(?:under|below|less than|<)\s*\$?(\d+)|(\d+)\s*(?:سے کم|سے نیچے)",
+        text,
+    )
+    if price_match:
+        filters["price_max"] = float(price_match.group(1) or price_match.group(2))
+
+    price_over_match = re.search(
+        r"(?:over|above|more than|>)\s*\$?(\d+)|(\d+)\s*(?:سے زیادہ|سے اوپر)",
+        text,
+    )
     if price_over_match:
-        filters["price_min"] = float(price_over_match.group(1))
+        filters["price_min"] = float(
+            price_over_match.group(1) or price_over_match.group(2)
+        )
 
     return filters
 
