@@ -30,12 +30,12 @@ app = FastAPI(
 local_frontend_origins = {
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "https://glassifai-web.vercel.app/",
 }
+configured_frontend_origin = settings.frontend_origin.rstrip("/")
 allowed_frontend_origins = (
     sorted(local_frontend_origins)
-    if settings.frontend_origin in local_frontend_origins
-    else [settings.frontend_origin]
+    if configured_frontend_origin in local_frontend_origins
+    else [configured_frontend_origin]
 )
 
 app.add_middleware(
