@@ -30,6 +30,7 @@ app = FastAPI(
 local_frontend_origins = {
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    
 }
 allowed_frontend_origins = (
     sorted(local_frontend_origins)
